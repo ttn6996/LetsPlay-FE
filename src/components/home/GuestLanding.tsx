@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ThunderboltOutlined,
@@ -7,6 +7,8 @@ import {
 } from '@ant-design/icons'
 import gsap from 'gsap'
 import { GoogleSignInButton } from '../GoogleSignInButton'
+import { SakugaCheckbox } from '../SakugaCheckbox'
+import { SakugaButton, type SakugaButtonElement } from '../SakugaButton'
 import type { MyRoomSummary } from '../../api'
 
 interface GuestLandingProps {
@@ -18,6 +20,8 @@ interface GuestLandingProps {
   setEmail: (email: string) => void
   password: string
   setPassword: (password: string) => void
+  rememberMe: boolean
+  setRememberMe: (remember: boolean) => void
   googleClientId: string
   error: string
   busy: boolean
@@ -25,6 +29,7 @@ interface GuestLandingProps {
   onAuth: (event: FormEvent<HTMLFormElement>) => Promise<void>
   onGoogleAuth: (credential: string) => Promise<void>
   onContinueAsGuest?: () => void
+  submitBtnRef?: RefObject<SakugaButtonElement | null>
 }
 
 export function GuestLanding({
@@ -36,6 +41,8 @@ export function GuestLanding({
   setEmail,
   password,
   setPassword,
+  rememberMe,
+  setRememberMe,
   googleClientId,
   error,
   busy,
@@ -43,6 +50,7 @@ export function GuestLanding({
   onAuth,
   onGoogleAuth,
   onContinueAsGuest,
+  submitBtnRef,
 }: GuestLandingProps) {
   const heroGridRef = useRef<HTMLElement>(null)
 
@@ -200,16 +208,32 @@ export function GuestLanding({
               />
             </label>
 
+            <div className="sakuga-remember-row">
+              <SakugaCheckbox
+                name="remember"
+                checked={rememberMe}
+                disabled={busy}
+                onChange={setRememberMe}
+              >
+                Remember me
+              </SakugaCheckbox>
+            </div>
+
             {error && (
               <p className="form-error" role="alert">
                 {error}
               </p>
             )}
 
-            <button className="primary-button" disabled={busy}>
+            <SakugaButton
+              ref={submitBtnRef}
+              type="submit"
+              disabled={busy}
+              className="sakuga-full-btn"
+            >
               {busy ? 'Đang xử lý…' : authMode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
               <ArrowRightOutlined style={{ fontSize: 14 }} className="inline ml-1" />
-            </button>
+            </SakugaButton>
 
             {googleClientId && (
               <>

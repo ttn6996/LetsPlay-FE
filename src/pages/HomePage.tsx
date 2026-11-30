@@ -35,6 +35,7 @@ import { JoinRoomTab } from '../components/home/JoinRoomTab'
 import { RoomsTableTab } from '../components/home/RoomsTableTab'
 import { AccountTab } from '../components/home/AccountTab'
 import { GuestLanding } from '../components/home/GuestLanding'
+import type { SakugaButtonElement } from '../components/SakugaButton'
 
 export default function HomePage() {
   const [searchParams] = useSearchParams()
@@ -61,10 +62,12 @@ export default function HomePage() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const [rooms, setRooms] = useState<MyRoomSummary[]>([])
   const [googleClientId, setGoogleClientId] = useState('')
   const navigate = useNavigate()
   const heroRef = useRef<HTMLElement>(null)
+  const authSubmitBtnRef = useRef<SakugaButtonElement>(null)
 
   useEffect(() => {
     void preloadPushConfig()
@@ -140,7 +143,7 @@ export default function HomePage() {
   }
 
   async function finishAuthentication(auth: AuthResponse) {
-    saveAuth(auth)
+    saveAuth(auth, rememberMe)
     setAccount(auth.account)
     for (const session of getGuestRoomSessions()) {
       await claimRoom(session.roomId, auth.accessToken, session.token).catch(() => undefined)
@@ -179,6 +182,7 @@ export default function HomePage() {
           ? { email, password }
           : { email, password, displayName: displayName.trim() }
       )
+      authSubmitBtnRef.current?.done()
       await finishAuthentication(response.data)
       setPassword('')
     } catch (requestError) {
@@ -293,6 +297,8 @@ export default function HomePage() {
         setEmail={setEmail}
         password={password}
         setPassword={setPassword}
+        rememberMe={rememberMe}
+        setRememberMe={setRememberMe}
         googleClientId={googleClientId}
         error={error}
         busy={busy}
@@ -300,6 +306,7 @@ export default function HomePage() {
         onAuth={authenticate}
         onGoogleAuth={authenticateWithGoogle}
         onContinueAsGuest={() => setGuestMode(true)}
+        submitBtnRef={authSubmitBtnRef}
       />
     )
   }
@@ -382,6 +389,8 @@ export default function HomePage() {
               setEmail={setEmail}
               password={password}
               setPassword={setPassword}
+              rememberMe={rememberMe}
+              setRememberMe={setRememberMe}
               googleClientId={googleClientId}
               error={error}
               busy={busy}
@@ -389,6 +398,7 @@ export default function HomePage() {
               onAuth={authenticate}
               onGoogleAuth={authenticateWithGoogle}
               onLogout={() => void logout()}
+              submitBtnRef={authSubmitBtnRef}
             />
           )}
         </section>

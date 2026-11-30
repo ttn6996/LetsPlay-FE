@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { SakugaButton, type SakugaButtonElement } from './SakugaButton'
 import {
   CheckOutlined,
   PlusOutlined,
@@ -41,6 +42,8 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const saveOptionsBtnRef = useRef<SakugaButtonElement>(null)
+  const saveVoteBtnRef = useRef<SakugaButtonElement>(null)
   const [draftSelection, setDraftSelection] = useState<{ signature: string; ids: string[] } | null>(null)
 
   const isHost = room.member.role === 'HOST'
@@ -76,6 +79,7 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
     setMessage('')
     try {
       const result = await updateAvailabilityOptions(roomId, title, draftSlots, token)
+      saveOptionsBtnRef.current?.done()
       onRoom(result.data)
       setDraftSlots([])
       setDraftTitle(result.data.availabilityTitle || title)
@@ -103,6 +107,7 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
     setMessage('')
     try {
       const result = await updateAvailability(roomId, selection, token)
+      saveVoteBtnRef.current?.done()
       onRoom(result.data)
       setDraftSelection(null)
       setMessage('Đã lưu các khung giờ bạn chọn.')
@@ -216,9 +221,8 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
                 onChange={event => setDraftTime(event.target.value)}
               />
             </label>
-            <button
-              type="button"
-              className="secondary-button"
+            <SakugaButton
+              variant="secondary"
               disabled={!draftTime || draftSlots.includes(draftTime)}
               onClick={() => {
                 setDraftSlots(times => [...times, draftTime].sort())
@@ -226,7 +230,7 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
               }}
             >
               ＋ Thêm vào danh sách
-            </button>
+            </SakugaButton>
           </div>
           {draftSlots.length > 0 && (
             <div className="availability-draft-list">
@@ -247,14 +251,14 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
               </div>
             </div>
           )}
-          <button
-            type="button"
-            className="primary-button availability-save-btn"
+          <SakugaButton
+            ref={saveOptionsBtnRef}
+            className="availability-save-btn"
             disabled={busy || !draftSlots.length || !draftTitle.trim()}
             onClick={() => void saveOptions()}
           >
             {busy ? 'Đang lưu…' : 'Lưu tiêu đề và khung giờ'} <CheckOutlined style={{ fontSize: 14 }} className="inline-icon" />
-          </button>
+          </SakugaButton>
         </div>
       )}
 
@@ -411,14 +415,14 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
               <span className="vote-status-text">
                 {selectionChanged ? 'Bạn có thay đổi chưa lưu.' : `Đã chọn ${selection.length} khung giờ phù hợp.`}
               </span>
-              <button
-                type="button"
-                className="primary-button save-vote-btn"
+              <SakugaButton
+                ref={saveVoteBtnRef}
+                className="save-vote-btn"
                 disabled={busy || !selectionChanged}
                 onClick={() => void saveSelection()}
               >
                 {busy ? 'Đang lưu…' : 'Lưu lựa chọn của bạn'} <CheckOutlined style={{ fontSize: 14 }} className="inline-icon" />
-              </button>
+              </SakugaButton>
             </div>
           )}
         </>

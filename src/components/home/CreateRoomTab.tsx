@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { ArrowRightOutlined } from '@ant-design/icons'
+import { SakugaButton } from '../SakugaButton'
 
 interface CreateRoomTabProps {
   displayName: string
@@ -103,10 +104,10 @@ export function CreateRoomTab({
         )}
 
         <div className="pt-2">
-          <button className="primary-button cursor-pointer" type="submit" disabled={busy}>
+          <SakugaButton type="submit" disabled={busy}>
             {busy ? 'Đang tạo phòng…' : 'Tạo phòng và mời bạn'}
             <ArrowRightOutlined className="inline ml-1.5" style={{ fontSize: 14 }} />
-          </button>
+          </SakugaButton>
         </div>
       </form>
     </div>

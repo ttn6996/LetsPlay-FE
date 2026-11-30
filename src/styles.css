@@ -2964,3 +2964,75 @@ a {
     animation: none;
   }
 }
+
+
+/* ==========================================================================
+   SAKUGA CHECKBOX THEME OVERRIDES (--sk-*)
+   ========================================================================== */
+.sakuga-remember-row {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+}
+
+sakuga-checkbox {
+  --sk-ink: var(--text-heading, #14241C);
+  --sk-card: var(--bg-surface, #FFFFFF);
+  --sk-soft: var(--border-subtle, #E8E2D7);
+  --sk-acc: #ff5fa8;
+  --sk-tick: var(--color-primary, #1B382B);
+  --sk-bw: 2.5px;
+  --sk-sh: 4px 5px 0 var(--sk-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   SAKUGA BUTTON THEME OVERRIDES (--sk-*)
+   ========================================================================== */
+sakuga-button {
+  --sk-ink: var(--text-heading, #14241C);
+  --sk-card: var(--bg-surface, #FFFFFF);
+  --sk-soft: var(--border-subtle, #E8E2D7);
+  --sk-pri: var(--color-primary, #1B382B);
+  --sk-pri-ink: #FFFFFF;
+  --sk-acc: #ff5fa8;
+  --sk-btn-line: var(--text-heading, #14241C);
+  --sk-btn-sh: 5px 6px 0 var(--border-subtle, #E8E2D7);
+  --sk-alt-line: var(--text-muted, #69766D);
+  --sk-alt-sh: 4px 5px 0 var(--border-subtle, #E8E2D7);
+  --sk-r: 14px;
+  --sk-bw: 2.5px;
+  font-family: var(--font-body);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+sakuga-button::part(button) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+canvas.sakuga-fx {
+  max-width: 100%;
+}
+
+.sakuga-full-btn {
+  display: inline-block;
+  width: 100%;
+}
+
+.sakuga-full-btn::part(button) {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

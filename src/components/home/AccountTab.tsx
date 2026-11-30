@@ -1,6 +1,8 @@
-import type { FormEvent } from 'react'
+import type { FormEvent, RefObject } from 'react'
 import { ArrowRightOutlined, LogoutOutlined } from '@ant-design/icons'
 import { GoogleSignInButton } from '../GoogleSignInButton'
+import { SakugaCheckbox } from '../SakugaCheckbox'
+import { SakugaButton, type SakugaButtonElement } from '../SakugaButton'
 import type { Account } from '../../api'
 
 interface AccountTabProps {
@@ -13,6 +15,8 @@ interface AccountTabProps {
   setEmail: (val: string) => void
   password: string
   setPassword: (val: string) => void
+  rememberMe: boolean
+  setRememberMe: (val: boolean) => void
   googleClientId: string
   error: string
   busy: boolean
@@ -20,6 +24,7 @@ interface AccountTabProps {
   onAuth: (e: FormEvent<HTMLFormElement>) => void
   onGoogleAuth: (credential: string) => void
   onLogout: () => void
+  submitBtnRef?: RefObject<SakugaButtonElement | null>
 }
 
 export function AccountTab({
@@ -32,6 +37,8 @@ export function AccountTab({
   setEmail,
   password,
   setPassword,
+  rememberMe,
+  setRememberMe,
   googleClientId,
   error,
   busy,
@@ -39,6 +46,7 @@ export function AccountTab({
   onAuth,
   onGoogleAuth,
   onLogout,
+  submitBtnRef,
 }: AccountTabProps) {
   return (
     <div>
@@ -68,14 +76,10 @@ export function AccountTab({
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="secondary-button !border-rose-300 !text-rose-700 hover:!bg-rose-50 cursor-pointer"
-            >
+            <SakugaButton variant="secondary" onClick={onLogout}>
               <LogoutOutlined className="inline mr-1.5" style={{ fontSize: 14 }} />
               Đăng xuất
-            </button>
+            </SakugaButton>
           </div>
 
           <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 text-sm text-emerald-950">
@@ -142,20 +146,36 @@ export function AccountTab({
             />
           </label>
 
+          <div className="sakuga-remember-row">
+            <SakugaCheckbox
+              name="remember"
+              checked={rememberMe}
+              disabled={busy}
+              onChange={setRememberMe}
+            >
+              Remember me
+            </SakugaCheckbox>
+          </div>
+
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
 
-          <button className="primary-button cursor-pointer" disabled={busy}>
+          <SakugaButton
+            ref={submitBtnRef}
+            type="submit"
+            disabled={busy}
+            className="sakuga-full-btn"
+          >
             {busy
               ? 'Đang xử lý…'
               : authMode === 'login'
               ? 'Đăng nhập'
               : 'Tạo tài khoản'}
             <ArrowRightOutlined className="inline ml-1" style={{ fontSize: 14 }} />
-          </button>
+          </SakugaButton>
 
           {googleClientId && (
             <>

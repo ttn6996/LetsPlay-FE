@@ -9,10 +9,23 @@ export const api = axios.create({
 })
 
 const accountTokenKey = 'letsplay.accountToken'
-export function getAccountToken() { return localStorage.getItem(accountTokenKey) }
-export function saveAuth(auth: AuthResponse) { localStorage.setItem(accountTokenKey, auth.accessToken); localStorage.setItem('letsplay.account', JSON.stringify(auth.account)) }
+const accountProfileKey = 'letsplay.account'
+export function getAccountToken() {
+  return localStorage.getItem(accountTokenKey) ?? sessionStorage.getItem(accountTokenKey)
+}
+export function saveAuth(auth: AuthResponse, remember = true) {
+  forgetAuth()
+  const store = remember ? localStorage : sessionStorage
+  store.setItem(accountTokenKey, auth.accessToken)
+  store.setItem(accountProfileKey, JSON.stringify(auth.account))
+}
 export function getSavedAccount(): Account | null {
-  try { return JSON.parse(localStorage.getItem('letsplay.account') ?? 'null') as Account | null } catch { return null }
+  try {
+    const raw = localStorage.getItem(accountProfileKey) ?? sessionStorage.getItem(accountProfileKey)
+    return JSON.parse(raw ?? 'null') as Account | null
+  } catch {
+    return null
+  }
 }
 
 export function getGuestId() {
@@ -45,7 +58,12 @@ export function getMyRooms(accountToken?:string|null,guestTokens:string[]=[]){
   return api.get<MyRoomSummary[]>('/rooms/mine',{headers:{...(accountToken?{Authorization:`Bearer ${accountToken}`}:{ } ),...(guestTokens.length?{'X-Guest-Tokens':guestTokens.join(',')}:{})}})
 }
 
-export function forgetAuth() { localStorage.removeItem(accountTokenKey); localStorage.removeItem('letsplay.account') }
+export function forgetAuth() {
+  localStorage.removeItem(accountTokenKey)
+  localStorage.removeItem(accountProfileKey)
+  sessionStorage.removeItem(accountTokenKey)
+  sessionStorage.removeItem(accountProfileKey)
+}
 
 export function getRoom(roomId: string, token: string, signal?: AbortSignal) {
   return api.get<Room>(`/rooms/${encodeURIComponent(roomId)}`, { headers: { Authorization: `Bearer ${token}` }, signal })
