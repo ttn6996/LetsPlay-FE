@@ -18,6 +18,8 @@ import {
   type Room,
   type Proposal,
 } from '../../api'
+import { SakugaCheckbox } from '../SakugaCheckbox'
+import { SakugaButton } from '../SakugaButton'
 
 interface ProposalsTabProps {
   room: Room
@@ -510,19 +512,20 @@ export function ProposalsTab({
                         )}
                       </div>
 
-                      <label className="proposal-completion">
-                        <input
-                          type="checkbox"
+                      <div className="proposal-completion">
+                        <SakugaCheckbox
+                          className="sakuga-compact-check"
                           checked={proposal.completed}
                           disabled={room.status === 'CANCELLED'}
-                          onChange={(event) =>
+                          onChange={(checked) =>
                             void runRoomAction(() =>
-                              setProposalCompleted(roomId, proposal.id, event.target.checked, token)
+                              setProposalCompleted(roomId, proposal.id, checked, token)
                             )
                           }
-                        />
-                        <span>{proposal.completed ? 'Đã thực hiện' : 'Đánh dấu đã thực hiện'}</span>
-                      </label>
+                        >
+                          {proposal.completed ? 'Đã thực hiện' : 'Đánh dấu đã thực hiện'}
+                        </SakugaCheckbox>
+                      </div>
 
                       <div className="discussion-thread">
                         <strong>
@@ -551,15 +554,15 @@ export function ProposalsTab({
                             }
                             placeholder="Trao đổi về đề xuất này…"
                           />
-                          <button
+                          <SakugaButton
                             type="submit"
-                            className="mini-action"
+                            className="sakuga-mini-btn"
                             disabled={
                               room.status === 'CANCELLED' || !(commentDrafts[proposal.id] ?? '').trim()
                             }
                           >
                             Gửi
-                          </button>
+                          </SakugaButton>
                         </form>
                       </div>
                     </>

@@ -401,7 +401,7 @@ a {
 .entry-form input,
 .finalize-control select,
 .proposal-form input,
-.toolkit-form input,
+.toolkit-form input:not([type="checkbox"]):not([type="radio"]),
 .toolkit-form textarea,
 .availability-editor input {
   width: 100%;
@@ -418,7 +418,7 @@ a {
 
 .entry-form input:focus,
 .proposal-form input:focus,
-.toolkit-form input:focus,
+.toolkit-form input:not([type="checkbox"]):not([type="radio"]):focus,
 .availability-editor input:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(27, 56, 43, 0.12);
@@ -2117,11 +2117,321 @@ a {
 
 .expense-allocation {
   display: grid;
-  gap: 10px;
-  padding: 14px;
+  gap: 12px;
+  padding: 16px;
   background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.expense-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.expense-section-header strong {
+  color: var(--text-heading);
+  font-size: 14px;
+}
+
+.expense-hint {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.expense-mode-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(20, 36, 28, 0.05);
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.expense-mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.expense-mode-tab:hover {
+  color: var(--text-heading);
+}
+
+.expense-mode-tab.active {
+  background: #FFFFFF;
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(20, 36, 28, 0.1);
+}
+
+.expense-payer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.expense-payer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  color: var(--text-heading);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s var(--ease-out-quart);
+}
+
+.expense-payer-chip:hover {
+  border-color: var(--color-primary-muted);
+  background: var(--color-primary-light);
+}
+
+.expense-payer-chip.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(27, 56, 43, 0.22);
+}
+
+.expense-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-body);
+}
+
+.expense-summary-bar strong {
+  color: var(--text-heading);
+}
+
+.expense-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.expense-toolbar-info {
+  font-size: 13px;
+  color: var(--text-body);
+}
+
+.expense-mini-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.expense-mini-btn:hover:not(:disabled) {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary-muted);
+}
+
+.expense-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.expense-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.expense-status-pill.ok {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.expense-status-pill.warn {
+  background: rgba(200, 116, 66, 0.12);
+  color: #B45309;
+}
+
+.expense-status-pill.err {
+  background: rgba(220, 38, 38, 0.1);
+  color: #B91C1C;
+}
+
+.expense-member-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.toolkit-form label.expense-check-row,
+.expense-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.toolkit-form label.expense-check-row {
+  cursor: pointer;
+  margin: 0;
+  font-weight: 500;
+}
+
+.toolkit-form label.expense-check-row.active,
+.expense-input-row.active {
+  border-color: rgba(27, 56, 43, 0.28);
+  background: rgba(27, 56, 43, 0.03);
+}
+
+.expense-check-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.expense-check-left input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.expense-member-name {
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expense-share-amount {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.expense-share-amount.fixed-w,
+.expense-share-muted.fixed-w {
+  min-width: 96px;
+  text-align: right;
+}
+
+.expense-share-muted {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.expense-input-actions,
+.expense-weight-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expense-currency-input {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  width: 148px;
+}
+
+.toolkit-form .expense-currency-input input {
+  height: 38px;
+  padding: 0 28px 0 12px;
+  text-align: right;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.expense-currency-input span {
+  position: absolute;
+  right: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.expense-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 3px 6px;
+}
+
+.expense-stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: #FFFFFF;
+  color: var(--text-heading);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.expense-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.expense-stepper span {
+  min-width: 48px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.expense-warning-text {
+  margin: 0;
+  color: #B45309;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .expense-card {
@@ -3035,4 +3345,97 @@ canvas.sakuga-fx {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+.sakuga-mini-btn::part(button) {
+  padding: 8px 18px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.sakuga-compact-check::part(box) {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+/* ==========================================================================
+   MOBILE PWA INSTALL BANNER
+   ========================================================================== */
+.pwa-install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle, #E8E2D7);
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 14px 32px rgba(20, 36, 28, 0.14);
+}
+
+.pwa-install-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-install-logo {
+  flex: none;
+  border-radius: 10px;
+}
+
+.pwa-install-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pwa-install-copy strong {
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--text-heading, #14241C);
+}
+
+.pwa-install-copy span {
+  font-size: 11.5px;
+  color: var(--text-muted, #69766D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-install-btn {
+  flex: none;
+}
+
+.pwa-install-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #69766D);
+  cursor: pointer;
+}
+
+.pwa-install-close:hover {
+  background: var(--bg-subtle, #F3EFE8);
+  color: var(--text-heading, #14241C);
+}
+
+.pwa-ios-hint {
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle, #F3EFE8);
+  color: var(--text-body, #2B3A31);
+  font-size: 12px;
+  line-height: 1.45;
 }

@@ -396,13 +396,13 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
                         placeholder="Thêm ý kiến hoặc lưu ý về giờ này…"
                         className="discussion-input"
                       />
-                      <button
+                      <SakugaButton
                         type="submit"
-                        className="discussion-send-btn"
+                        className="sakuga-mini-btn"
                         disabled={busy || !(commentDrafts[slot.id] ?? '').trim()}
                       >
                         Gửi
-                      </button>
+                      </SakugaButton>
                     </form>
                   </div>
                 </div>

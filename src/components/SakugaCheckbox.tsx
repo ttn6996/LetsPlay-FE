@@ -29,6 +29,7 @@ interface SakugaCheckboxProps {
   value?: string
   checked: boolean
   disabled?: boolean
+  className?: string
   onChange: (checked: boolean) => void
   children: ReactNode
 }
@@ -38,6 +39,7 @@ export function SakugaCheckbox({
   value,
   checked,
   disabled = false,
+  className,
   onChange,
   children,
 }: SakugaCheckboxProps) {
@@ -90,6 +92,7 @@ export function SakugaCheckbox({
       name={name}
       checked={checked || undefined}
       disabled={disabled || undefined}
+      className={className}
     >
       {children}
     </sakuga-checkbox>
