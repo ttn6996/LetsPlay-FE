@@ -3,6 +3,7 @@ import {
   ArrowRightOutlined,
   ArrowLeftOutlined,
   CheckOutlined,
+  CloseOutlined,
   PlusOutlined,
   ThunderboltOutlined,
   ClockCircleOutlined,
@@ -61,6 +62,24 @@ export function ProposalsTab({
   const [proposalLongitude, setProposalLongitude] = useState<number | null>(null)
   const [selectedProposalId, setSelectedProposalId] = useState('')
   const [editingProposalId, setEditingProposalId] = useState('')
+  const [editTitle, setEditTitle] = useState('')
+  const [editDescription, setEditDescription] = useState('')
+  const [editTime, setEditTime] = useState('')
+  const [editLocation, setEditLocation] = useState('')
+  const [editCost, setEditCost] = useState('')
+  const [editLatitude, setEditLatitude] = useState<number | null>(null)
+  const [editLongitude, setEditLongitude] = useState<number | null>(null)
+
+  function cancelEditing() {
+    setEditingProposalId('')
+    setEditTitle('')
+    setEditDescription('')
+    setEditTime('')
+    setEditLocation('')
+    setEditCost('')
+    setEditLatitude(null)
+    setEditLongitude(null)
+  }
 
   const finalProposal = selectedProposal()
 
@@ -343,75 +362,86 @@ export function ProposalsTab({
                             roomId,
                             proposal.id,
                             {
-                              title: proposalTitle.trim(),
-                              description: proposalDescription.trim() || undefined,
-                              scheduledTime: proposalTime || null,
-                              location: proposalLocation || null,
-                              estimatedCostPerPerson: proposalCost ? Number(proposalCost) : null,
-                              latitude: proposalLatitude,
-                              longitude: proposalLongitude,
+                              title: editTitle.trim(),
+                              description: editDescription.trim() || undefined,
+                              scheduledTime: editTime || null,
+                              location: editLocation || null,
+                              estimatedCostPerPerson: editCost ? Number(editCost) : null,
+                              latitude: editLatitude,
+                              longitude: editLongitude,
                             },
                             token
                           )
                         ).then((saved) => {
-                          if (saved) setEditingProposalId('')
+                          if (saved) cancelEditing()
                         })
                       }}
                     >
-                      <label>
+                      <div className="proposal-edit-header">
+                        <strong>Chỉnh sửa đề xuất</strong>
+                      </div>
+                      <label className="proposal-edit-full">
                         Tên đề xuất
                         <input
                           required
                           maxLength={120}
-                          value={proposalTitle}
-                          onChange={(event) => setProposalTitle(event.target.value)}
+                          value={editTitle}
+                          onChange={(event) => setEditTitle(event.target.value)}
+                          placeholder="Ví dụ: Ăn lẩu rồi xem phim"
                         />
                       </label>
                       <label>
                         Mô tả
                         <input
                           maxLength={500}
-                          value={proposalDescription}
-                          onChange={(event) => setProposalDescription(event.target.value)}
+                          value={editDescription}
+                          onChange={(event) => setEditDescription(event.target.value)}
+                          placeholder="Ghi chú thêm (không bắt buộc)"
                         />
                       </label>
                       <label>
                         Thời gian
                         <input
                           type="datetime-local"
-                          value={proposalTime}
-                          onChange={(event) => setProposalTime(event.target.value)}
+                          value={editTime}
+                          onChange={(event) => setEditTime(event.target.value)}
                         />
                       </label>
                       <label>
                         Địa điểm
                         <input
                           maxLength={200}
-                          value={proposalLocation}
+                          value={editLocation}
                           onChange={(event) => {
-                            setProposalLocation(event.target.value)
-                            setProposalLatitude(null)
-                            setProposalLongitude(null)
+                            setEditLocation(event.target.value)
+                            setEditLatitude(null)
+                            setEditLongitude(null)
                           }}
+                          placeholder="Quán, địa chỉ hoặc khu vực"
                         />
                       </label>
                       <label>
-                        Chi phí/người
+                        Chi phí/người (₫)
                         <input
                           type="number"
                           min="0"
-                          value={proposalCost}
-                          onChange={(event) => setProposalCost(event.target.value)}
+                          value={editCost}
+                          onChange={(event) => setEditCost(event.target.value)}
+                          placeholder="Không bắt buộc"
                         />
                       </label>
                       <div className="proposal-edit-actions">
-                        <button className="primary-button">Lưu thay đổi</button>
                         <button
                           type="button"
                           className="secondary-button"
-                          onClick={() => setEditingProposalId('')}
+                          onClick={cancelEditing}
                         >
+                          <CloseOutlined style={{ fontSize: 13 }} />
                           Hủy
+                        </button>
+                        <button type="submit" className="primary-button">
+                          <CheckOutlined style={{ fontSize: 13 }} />
+                          Lưu thay đổi
                         </button>
                       </div>
                     </form>
@@ -460,16 +490,17 @@ export function ProposalsTab({
                           {canManage && (
                             <>
                               <button
+                                type="button"
                                 className="mini-action"
                                 onClick={() => {
                                   setEditingProposalId(proposal.id)
-                                  setProposalTitle(proposal.title)
-                                  setProposalDescription(proposal.description ?? '')
-                                  setProposalTime(proposal.scheduledTime?.slice(0, 16) ?? '')
-                                  setProposalLocation(proposal.location ?? '')
-                                  setProposalLatitude(proposal.latitude)
-                                  setProposalLongitude(proposal.longitude)
-                                  setProposalCost(
+                                  setEditTitle(proposal.title)
+                                  setEditDescription(proposal.description ?? '')
+                                  setEditTime(proposal.scheduledTime?.slice(0, 16) ?? '')
+                                  setEditLocation(proposal.location ?? '')
+                                  setEditLatitude(proposal.latitude)
+                                  setEditLongitude(proposal.longitude)
+                                  setEditCost(
                                     proposal.estimatedCostPerPerson
                                       ? String(proposal.estimatedCostPerPerson)
                                       : ''
@@ -479,6 +510,7 @@ export function ProposalsTab({
                                 Sửa
                               </button>
                               <button
+                                type="button"
                                 className="mini-action danger"
                                 onClick={() => {
                                   if (window.confirm('Xóa đề xuất này?'))

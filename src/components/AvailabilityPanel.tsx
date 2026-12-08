@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
-import { SakugaButton, type SakugaButtonElement } from './SakugaButton'
+import { useEffect, useMemo, useState } from 'react'
+import { SakugaButton } from './SakugaButton'
 import {
   CheckOutlined,
+  CloseOutlined,
   PlusOutlined,
   ClockCircleOutlined,
   ThunderboltOutlined,
@@ -10,7 +11,6 @@ import {
   addAvailabilitySlots,
   commentOnAvailabilitySlot,
   getApiError,
-  selectAvailabilitySlot,
   updateAvailability,
   updateAvailabilityOptions,
   type Room,
@@ -40,10 +40,11 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
   const [draftSlots, setDraftSlots] = useState<string[]>([])
   const [draftTitle, setDraftTitle] = useState(room.availabilityTitle || DEFAULT_TITLE)
   const [editing, setEditing] = useState(false)
+  const [editModalError, setEditModalError] = useState('')
+  const [addModalOpen, setAddModalOpen] = useState(false)
+  const [modalError, setModalError] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  const saveOptionsBtnRef = useRef<SakugaButtonElement>(null)
-  const saveVoteBtnRef = useRef<SakugaButtonElement>(null)
   const [draftSelection, setDraftSelection] = useState<{ signature: string; ids: string[] } | null>(null)
 
   const isHost = room.member.role === 'HOST'
@@ -52,17 +53,28 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
   const slotSignature = slots.map(slot => slot.id).join(',')
   const savedSelection = slots.filter(slot => slot.availableByMe).map(slot => slot.id)
   const selection = draftSelection?.signature === slotSignature ? draftSelection.ids : savedSelection
-  const selectionChanged = [...selection].sort().join(',') !== [...savedSelection].sort().join(',')
 
   const recommendation = useMemo(
     () => slots.reduce<(typeof slots)[number] | null>((best, slot) => (!best || slot.availableCount > best.availableCount ? slot : best), null),
     [slots]
   )
 
+  useEffect(() => {
+    if (!addModalOpen && !editing) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) {
+        setAddModalOpen(false)
+        setEditing(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [addModalOpen, editing, busy])
+
   async function saveOptions() {
     const title = draftTitle.trim()
     if (!title) {
-      setMessage('Vui lòng nhập tiêu đề bình chọn.')
+      setEditModalError('Vui lòng nhập tiêu đề bình chọn.')
       return
     }
     const current = slots.map(slot => slot.startsAt.slice(0, 16)).sort()
@@ -77,55 +89,36 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
 
     setBusy(true)
     setMessage('')
+    setEditModalError('')
     try {
       const result = await updateAvailabilityOptions(roomId, title, draftSlots, token)
-      saveOptionsBtnRef.current?.done()
       onRoom(result.data)
       setDraftSlots([])
       setDraftTitle(result.data.availabilityTitle || title)
       setEditing(false)
       setMessage('Đã lưu tiêu đề và các khung giờ.')
     } catch (error) {
-      setMessage(getApiError(error))
+      setEditModalError(getApiError(error))
     } finally {
       setBusy(false)
     }
   }
 
-  function toggleSlot(slotId: string, checked: boolean) {
+  async function toggleSlot(slotId: string, checked: boolean) {
     if (busy || locked) return
     const next = new Set(selection)
     if (checked) next.add(slotId)
     else next.delete(slotId)
-    setDraftSelection({ signature: slotSignature, ids: [...next] })
-    setMessage('')
-  }
-
-  async function saveSelection() {
-    if (!selectionChanged || busy || locked) return
+    const nextIds = [...next]
+    setDraftSelection({ signature: slotSignature, ids: nextIds })
     setBusy(true)
     setMessage('')
     try {
-      const result = await updateAvailability(roomId, selection, token)
-      saveVoteBtnRef.current?.done()
+      const result = await updateAvailability(roomId, nextIds, token)
       onRoom(result.data)
       setDraftSelection(null)
-      setMessage('Đã lưu các khung giờ bạn chọn.')
     } catch (error) {
-      setMessage(getApiError(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function chooseSlot(slotId: string) {
-    setBusy(true)
-    setMessage('')
-    try {
-      const result = await selectAvailabilitySlot(roomId, slotId, token)
-      onRoom(result.data)
-      setMessage('Đã cập nhật giờ dự kiến của phòng.')
-    } catch (error) {
+      setDraftSelection(null)
       setMessage(getApiError(error))
     } finally {
       setBusy(false)
@@ -136,13 +129,15 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
     if (!newSlotTime || busy || locked) return
     setBusy(true)
     setMessage('')
+    setModalError('')
     try {
       const result = await addAvailabilitySlots(roomId, [newSlotTime], token)
       onRoom(result.data)
       setNewSlotTime('')
+      setAddModalOpen(false)
       setMessage('Đã thêm khung giờ mới.')
     } catch (error) {
-      setMessage(getApiError(error))
+      setModalError(getApiError(error))
     } finally {
       setBusy(false)
     }
@@ -183,114 +178,44 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
             Mọi thành viên có thể thêm khung giờ và chọn nhiều thời điểm phù hợp. Phiếu bình chọn luôn ẩn danh để mọi người thoải mái biểu quyết.
           </p>
         </div>
-        {isHost && !locked && (
-          <button
-            type="button"
-            className="secondary-button availability-edit-toggle"
-            onClick={() => {
-              setDraftSlots(slots.map(slot => slot.startsAt.slice(0, 16)))
-              setDraftTitle(room.availabilityTitle || DEFAULT_TITLE)
-              setEditing(value => !value)
-              setMessage('')
-            }}
-          >
-            {editing ? 'Đóng chế độ sửa' : 'Sửa tiêu đề & danh sách giờ'}
-          </button>
-        )}
-      </div>
-
-      {editing && isHost && (
-        <div className="availability-editor">
-          <label className="availability-title-field">
-            Tiêu đề bình chọn
-            <input
-              type="text"
-              required
-              maxLength={100}
-              value={draftTitle}
-              onChange={event => setDraftTitle(event.target.value)}
-              placeholder="Ví dụ: Cuối tuần này mọi người rảnh lúc nào?"
-            />
-          </label>
-          <div className="availability-editor-add">
-            <label>
-              Thêm ngày và giờ
-              <input
-                type="datetime-local"
-                value={draftTime}
-                onChange={event => setDraftTime(event.target.value)}
-              />
-            </label>
-            <SakugaButton
-              variant="secondary"
-              disabled={!draftTime || draftSlots.includes(draftTime)}
+        {!locked && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              className="primary-button !h-10 !px-4 !justify-center !gap-2"
               onClick={() => {
-                setDraftSlots(times => [...times, draftTime].sort())
-                setDraftTime('')
+                setModalError('')
+                setAddModalOpen(true)
               }}
             >
-              ＋ Thêm vào danh sách
-            </SakugaButton>
+              <PlusOutlined style={{ fontSize: 14 }} />
+              Thêm khung giờ
+            </button>
+            {isHost && (
+              <button
+                type="button"
+                className="secondary-button availability-edit-toggle"
+                onClick={() => {
+                  setDraftSlots(slots.map(slot => slot.startsAt.slice(0, 16)))
+                  setDraftTitle(room.availabilityTitle || DEFAULT_TITLE)
+                  setDraftTime('')
+                  setEditModalError('')
+                  setEditing(true)
+                  setMessage('')
+                }}
+              >
+                Sửa tiêu đề & danh sách giờ
+              </button>
+            )}
           </div>
-          {draftSlots.length > 0 && (
-            <div className="availability-draft-list">
-              <span className="draft-list-title">Các khung giờ đang thiết lập:</span>
-              <div className="draft-chips">
-                {draftSlots.map((slot, index) => (
-                  <button
-                    type="button"
-                    key={`${slot}-${index}`}
-                    className="draft-chip"
-                    onClick={() => setDraftSlots(times => times.filter((_, i) => i !== index))}
-                    title="Bấm để xóa khung giờ này"
-                  >
-                    <span>{localSlot(slot)}</span>
-                    <span className="chip-remove" aria-hidden="true">×</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <SakugaButton
-            ref={saveOptionsBtnRef}
-            className="availability-save-btn"
-            disabled={busy || !draftSlots.length || !draftTitle.trim()}
-            onClick={() => void saveOptions()}
-          >
-            {busy ? 'Đang lưu…' : 'Lưu tiêu đề và khung giờ'} <CheckOutlined style={{ fontSize: 14 }} className="inline-icon" />
-          </SakugaButton>
-        </div>
-      )}
-
-      {!locked && (
-        <form
-          className="availability-add-slot"
-          onSubmit={event => {
-            event.preventDefault()
-            void addSlot()
-          }}
-        >
-          <div className="add-slot-input-group">
-            <label htmlFor="new-slot-input">Đề xuất thêm khung giờ mới</label>
-            <input
-              id="new-slot-input"
-              type="datetime-local"
-              value={newSlotTime}
-              onChange={event => setNewSlotTime(event.target.value)}
-            />
-          </div>
-          <button type="submit" className="secondary-button add-slot-btn" disabled={busy || !newSlotTime}>
-            <PlusOutlined style={{ fontSize: 14 }} className="inline-icon mr-1" /> Thêm khung giờ
-          </button>
-          <small className="add-slot-help">Mọi thành viên trong phòng đều có thể đề xuất khung giờ mới.</small>
-        </form>
-      )}
+        )}
+      </div>
 
       {!slots.length ? (
         <div className="availability-empty">
           <ClockCircleOutlined style={{ fontSize: 24 }} className="empty-icon" />
           <strong>Chưa có khung giờ nào được tạo</strong>
-          <p>{isHost ? 'Hãy thêm vài ngày và giờ dự kiến ở ô phía trên để cả nhóm cùng chọn.' : 'Chủ phòng chưa tạo danh sách giờ. Bạn sẽ có thể chọn khi khung giờ xuất hiện.'}</p>
+          <p>{locked ? 'Chưa có khung giờ nào được đề xuất.' : 'Hãy bấm nút "Thêm khung giờ" ở phía trên để đề xuất ngày giờ cho cả nhóm cùng chọn.'}</p>
         </div>
       ) : (
         <>
@@ -330,7 +255,7 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
                         type="checkbox"
                         checked={isSelected}
                         disabled={busy || locked}
-                        onChange={event => toggleSlot(slot.id, event.target.checked)}
+                        onChange={event => void toggleSlot(slot.id, event.target.checked)}
                         className="slot-checkbox"
                       />
                       <div className="availability-slot-info">
@@ -348,18 +273,6 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
                         </div>
                       </div>
                     </label>
-
-                    {isHost && !locked && (
-                      <button
-                        type="button"
-                        className="slot-choose-btn"
-                        disabled={busy || slot.availableCount === 0}
-                        onClick={() => void chooseSlot(slot.id)}
-                        title="Đặt khung giờ này làm thời gian chính thức của buổi hẹn"
-                      >
-                        Chốt giờ này
-                      </button>
-                    )}
                   </div>
 
                   {/* Bottom Bar: Collaborative Discussion */}
@@ -413,22 +326,227 @@ export function AvailabilityPanel({ room, roomId, token, onRoom }: Props) {
           {!locked && (
             <div className="availability-vote-actions">
               <span className="vote-status-text">
-                {selectionChanged ? 'Bạn có thay đổi chưa lưu.' : `Đã chọn ${selection.length} khung giờ phù hợp.`}
+                {busy
+                  ? 'Đang cập nhật lựa chọn…'
+                  : `Đã chọn ${selection.length} khung giờ phù hợp · Tích vào ô để chọn, tích lại để bỏ chọn.`}
               </span>
-              <SakugaButton
-                ref={saveVoteBtnRef}
-                className="save-vote-btn"
-                disabled={busy || !selectionChanged}
-                onClick={() => void saveSelection()}
-              >
-                {busy ? 'Đang lưu…' : 'Lưu lựa chọn của bạn'} <CheckOutlined style={{ fontSize: 14 }} className="inline-icon" />
-              </SakugaButton>
             </div>
           )}
         </>
       )}
 
       {message && <p className="availability-message" role="status">{message}</p>}
+
+      {editing && isHost && !locked && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 backdrop-blur-xs p-4"
+          onClick={() => {
+            if (!busy) setEditing(false)
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-options-modal-title"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-stone-200">
+              <div>
+                <h3 id="edit-options-modal-title" className="font-display text-lg font-bold text-stone-900 m-0">
+                  Sửa tiêu đề & danh sách giờ
+                </h3>
+                <p className="text-xs text-stone-500 mt-1 mb-0">
+                  Thiết lập câu hỏi bình chọn và các khung giờ dự kiến cho phòng.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Đóng"
+                disabled={busy}
+                onClick={() => setEditing(false)}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer shrink-0"
+              >
+                <CloseOutlined style={{ fontSize: 14 }} />
+              </button>
+            </div>
+
+            <form
+              className="availability-editor !m-0 !mt-4 !p-0 !border-0 !bg-transparent"
+              onSubmit={event => {
+                event.preventDefault()
+                void saveOptions()
+              }}
+            >
+              <label className="availability-title-field">
+                Tiêu đề bình chọn
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  maxLength={100}
+                  value={draftTitle}
+                  onChange={event => {
+                    setDraftTitle(event.target.value)
+                    if (editModalError) setEditModalError('')
+                  }}
+                  placeholder="Ví dụ: Cuối tuần này mọi người rảnh lúc nào?"
+                />
+              </label>
+              <div className="availability-editor-add">
+                <label className="!min-w-0">
+                  Thêm ngày và giờ
+                  <input
+                    type="datetime-local"
+                    value={draftTime}
+                    onChange={event => setDraftTime(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="secondary-button !h-[46px]"
+                  disabled={!draftTime || draftSlots.includes(draftTime)}
+                  onClick={() => {
+                    setDraftSlots(times => [...times, draftTime].sort())
+                    setDraftTime('')
+                  }}
+                >
+                  ＋ Thêm vào danh sách
+                </button>
+              </div>
+              {draftSlots.length > 0 && (
+                <div className="availability-draft-list">
+                  <span className="draft-list-title">Các khung giờ đang thiết lập:</span>
+                  <div className="draft-chips">
+                    {draftSlots.map((slot, index) => (
+                      <button
+                        type="button"
+                        key={`${slot}-${index}`}
+                        className="draft-chip"
+                        onClick={() => setDraftSlots(times => times.filter((_, i) => i !== index))}
+                        title="Bấm để xóa khung giờ này"
+                      >
+                        <span>{localSlot(slot)}</span>
+                        <span className="chip-remove" aria-hidden="true">×</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {editModalError && (
+                <p className="form-error" role="alert">
+                  {editModalError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={busy}
+                  onClick={() => setEditing(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="primary-button !h-10 !px-4 !justify-center !gap-2"
+                  disabled={busy || !draftSlots.length || !draftTitle.trim()}
+                >
+                  <CheckOutlined style={{ fontSize: 14 }} />
+                  {busy ? 'Đang lưu…' : 'Lưu tiêu đề và khung giờ'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {addModalOpen && !locked && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 backdrop-blur-xs p-4"
+          onClick={() => {
+            if (!busy) setAddModalOpen(false)
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-slot-modal-title"
+            className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-stone-200">
+              <div>
+                <h3 id="add-slot-modal-title" className="font-display text-lg font-bold text-stone-900 m-0">
+                  Đề xuất thêm khung giờ mới
+                </h3>
+                <p className="text-xs text-stone-500 mt-1 mb-0">
+                  Mọi thành viên trong phòng đều có thể đề xuất khung giờ mới.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Đóng"
+                disabled={busy}
+                onClick={() => setAddModalOpen(false)}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer shrink-0"
+              >
+                <CloseOutlined style={{ fontSize: 14 }} />
+              </button>
+            </div>
+
+            <form
+              className="mt-4 flex flex-col gap-4"
+              onSubmit={event => {
+                event.preventDefault()
+                void addSlot()
+              }}
+            >
+              <div className="add-slot-input-group !min-w-0">
+                <label htmlFor="new-slot-input">Ngày và giờ dự kiến</label>
+                <input
+                  id="new-slot-input"
+                  type="datetime-local"
+                  required
+                  autoFocus
+                  value={newSlotTime}
+                  onChange={event => {
+                    setNewSlotTime(event.target.value)
+                    if (modalError) setModalError('')
+                  }}
+                />
+              </div>
+
+              {modalError && (
+                <p className="form-error" role="alert">
+                  {modalError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={busy}
+                  onClick={() => setAddModalOpen(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="primary-button !h-10 !px-4 !justify-center !gap-2"
+                  disabled={busy || !newSlotTime}
+                >
+                  <PlusOutlined style={{ fontSize: 14 }} />
+                  {busy ? 'Đang thêm…' : 'Thêm khung giờ'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
