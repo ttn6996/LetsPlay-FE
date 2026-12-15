@@ -1,0 +1,111 @@
+﻿/* Vote Actions Footer */
+.availability-vote-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 18px 24px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.vote-status-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.save-vote-btn {
+  padding: 10px 22px;
+}
+
+.availability-message {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Room Bottom Links */
+.room-bottom-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.text-link {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.text-link:hover {
+  color: var(--color-accent);
+}
+
+.room-state {
+  max-width: 480px;
+  margin: 18vh auto;
+  text-align: center;
+  padding: 40px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.room-state h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--text-heading);
+  margin: 16px 0 10px;
+}
+
+.room-state p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.state-icon {
+  font-size: 40px;
+  color: var(--color-accent);
+}
+
+.loading-state {
+  margin: 20vh auto;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* Google Sign-in Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  color: var(--text-subtle);
+  font-size: 12px;
+}
+
+.auth-divider::before, .auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--border-subtle);
+}
+

@@ -11,6 +11,7 @@ import {
   kickMember,
   leaveRoom,
   toggleVote,
+  updateRoomPhase,
   type Room,
 } from '../api'
 import { useRoomRealtime } from '../hooks/useRoomRealtime'
@@ -242,6 +243,15 @@ export default function RoomPage() {
 
   async function optimisticVote(proposalId: string) {
     if (!room || !token) return
+    if (room.phase === 'COLLECTING' && room.member.role === 'HOST') {
+      const votingStarted = await runRoomAction(() =>
+        updateRoomPhase(roomId, { phase: 'VOTING' }, token)
+      )
+      if (!votingStarted) return
+      await runRoomAction(() => toggleVote(roomId, proposalId, token))
+      return
+    }
+
     const previous = room
     const previousRevision = currentRevisionRef.current
     const alreadyVoted = room.proposals.find((p) => p.id === proposalId)?.votedByMe ?? false

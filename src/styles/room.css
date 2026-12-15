@@ -1,0 +1,547 @@
+﻿/* ==========================================================================
+   SAVED ROOMS & ACCOUNTS
+   ========================================================================== */
+
+.account-form {
+  margin: 20px 0;
+  padding: 22px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.account-form h3, .saved-rooms h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.account-form > p {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 18px 0;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.account-banner strong {
+  font-weight: 700;
+}
+
+.account-banner button {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.account-banner button:hover {
+  background: var(--color-accent-light);
+}
+
+.saved-rooms {
+  margin: 20px 0;
+}
+
+.saved-room {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: #FFFFFF;
+  transition: all 0.2s var(--ease-out-quart);
+}
+
+.saved-room:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.saved-room span {
+  display: grid;
+  gap: 4px;
+}
+
+.saved-room strong {
+  font-size: 14px;
+  color: var(--text-heading);
+}
+
+.saved-room small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.saved-room > b {
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.preview-card {
+  display: grid;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.preview-card span {
+  color: var(--color-primary-muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.preview-card strong {
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.preview-card small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   ROOM PAGE STYLES
+   ========================================================================== */
+
+.room-shell .topbar {
+  height: 80px;
+}
+
+.room-welcome {
+  max-width: 900px;
+  margin: 50px auto 40px;
+  padding: 44px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.room-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.room-welcome h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  margin: 14px 0 10px;
+}
+
+.room-welcome > p:not(.eyebrow) {
+  color: var(--text-muted);
+  font-size: 15px;
+  margin: 0;
+}
+
+.room-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.connection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.connection-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #C49C48;
+}
+
+.connection-pill.connected i {
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px rgba(34, 117, 70, 0.2);
+}
+
+.connection-pill.reconnecting i {
+  background: var(--color-warning);
+  animation: pulse 1.4s infinite;
+}
+
+.connection-pill.disconnected i {
+  background: var(--color-danger);
+}
+
+.connection-pill.connected {
+  color: var(--color-success);
+}
+
+/* Room Facts / Metric Grid */
+.room-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 32px 0;
+  padding: 22px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.room-facts div {
+  display: grid;
+  gap: 6px;
+}
+
+.room-facts span {
+  color: var(--text-subtle);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.room-facts strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.room-facts .invite-code {
+  font-family: var(--font-mono);
+  letter-spacing: 2px;
+  color: var(--color-accent);
+  font-size: 18px;
+}
+
+/* Room Details Card (Time & Location) */
+.room-details-card {
+  display: grid;
+  gap: 14px;
+  margin: 8px 0 24px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+
+.room-details-card > .eyebrow {
+  margin: 0;
+  font-size: 10px;
+  align-self: flex-start;
+}
+
+.room-details-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+.room-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+  color: var(--text-heading);
+}
+
+.room-detail-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--color-primary);
+  font-size: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.room-detail-item > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.room-detail-item small {
+  color: var(--text-subtle);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.room-detail-item strong {
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.room-location-link em {
+  color: var(--color-primary-muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.room-location-link:hover strong,
+.room-location-link:hover em {
+  color: var(--color-accent);
+}
+
+/* Members Panel */
+.members-panel {
+  margin: 24px 0;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.members-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-heading);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.members-heading span {
+  color: var(--color-primary-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.members-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.room-member-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: #FFFFFF;
+  color: var(--text-heading);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+
+.room-member-chip small {
+  color: var(--text-subtle);
+  font-size: 10px;
+  background: var(--bg-subtle);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.room-member-chip button {
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #B5B9B2;
+}
+
+.online-dot.is-online {
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px rgba(34, 117, 70, 0.2);
+}
+
+/* Host Controls Bar */
+.host-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.host-controls > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.host-controls > div:first-child strong {
+  font-size: 14px;
+  color: var(--text-heading);
+}
+
+.host-controls > div:first-child span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.host-controls .primary-button {
+  min-width: 180px;
+}
+
+.voting-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.finalized-label {
+  color: var(--color-success);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Proposal Section & Form */
+.proposal-form {
+  display: grid;
+  gap: 14px;
+  margin: 26px 0;
+  padding: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.proposal-form h2, .proposal-section h2 {
+  margin: 0;
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.proposal-form-note {
+  margin: -6px 0 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.proposal-form label,
+.proposal-edit-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-heading);
+  font-size: 13px;
+  font-weight: 600;
+  align-content: start;
+}
+
+.proposal-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.proposal-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.proposal-edit-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.proposal-edit-header strong {
+  color: var(--text-heading);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.proposal-edit-form > label.proposal-edit-full {
+  grid-column: 1 / -1;
+}
+
+.proposal-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.proposal-edit-actions .primary-button {
+  height: 40px;
+  padding: 0 18px;
+  justify-content: center;
+  gap: 8px;
+}
+
+.proposal-edit-actions .secondary-button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.proposal-section {
+  margin-top: 32px;
+}
+
+.proposal-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.proposal-section-heading .eyebrow {
+  margin: 0 0 8px;
+}
+
+.proposal-section-heading > span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+

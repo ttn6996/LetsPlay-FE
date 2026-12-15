@@ -1,9 +1,10 @@
-import type React from 'react'
+﻿import type React from 'react'
 import { CheckOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
 import { money } from './toolkit-types'
 import type { RoomExpenseBook } from '../../api'
 import type { Room } from '../../types'
 import { type PayerMode, type ShareMode, sumAllocations } from './expense-split'
+import { ExpenseLedgerModal } from './ExpenseLedgerModal'
 
 interface ExpensesPanelProps {
   room: Room
@@ -533,68 +534,12 @@ export function ExpensesPanel({
         )}
       </form>
 
-      {book?.expenses.map((e) => (
-        <article className="expense-card" key={e.id}>
-          <div className="toolkit-heading">
-            <strong>
-              {e.title} · {money(e.totalAmount)}
-            </strong>
-            <span>
-              <button type="button" onClick={() => onBeginEdit(e)}>
-                Sửa
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm('Xóa khoản chi?')) onDeleteExpense(e.id)
-                }}
-              >
-                Xóa
-              </button>
-            </span>
-          </div>
-          <p>
-            Trả: {e.payers.map((p) => `${p.displayName} ${money(p.amount)}`).join(' · ')}
-          </p>
-          <p>
-            Chia: {e.shares.map((s) => `${s.displayName} ${money(s.amount)}`).join(' · ')}
-          </p>
-        </article>
-      ))}
-
-      {(book?.balances?.suggestedTransfers?.length ?? 0) > 0 && (
-        <div className="expense-balance">
-          <strong>Gợi ý thanh toán để cân bằng</strong>
-          {book?.balances?.suggestedTransfers.map((t, i) => (
-            <p key={i}>
-              {t.from} chuyển {money(t.amount)} cho {t.to}{' '}
-              <button type="button" onClick={() => onConfirmTransfer(t)}>
-                Đã thanh toán
-              </button>
-            </p>
-          ))}
-        </div>
-      )}
-
-      {(book?.balances?.settlements?.length ?? 0) > 0 && (
-        <details>
-          <summary>Lịch sử chuyển tiền</summary>
-          {book?.balances?.settlements.map((s) => (
-            <p key={s.id}>
-              {s.from} → {s.to} · {money(s.amount)} · {s.status}
-            </p>
-          ))}
-        </details>
-      )}
-
-      <details>
-        <summary>Lịch sử chỉnh sửa</summary>
-        {book?.audit.map((a) => (
-          <p key={a.id}>
-            {a.actor} · {a.action} · {a.description}
-          </p>
-        ))}
-      </details>
+      <ExpenseLedgerModal
+        book={book}
+        onBeginEdit={onBeginEdit}
+        onDeleteExpense={onDeleteExpense}
+        onConfirmTransfer={onConfirmTransfer}
+      />
     </div>
   )
 }

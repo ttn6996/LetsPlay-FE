@@ -1,0 +1,304 @@
+﻿/* ==========================================================================
+   RESPONSIVE DESIGN (MOBILE-FIRST TUNING)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 5%;
+    margin-top: 48px;
+  }
+}
+
+@media (max-width: 780px) {
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 36px;
+    margin: 36px auto 36px;
+  }
+  .hero-copy {
+    padding: 0;
+  }
+  .hero-copy h1 {
+    font-size: clamp(34px, 8vw, 44px);
+  }
+  .room-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .proposal-fields,
+  .proposal-edit-form {
+    grid-template-columns: 1fr;
+  }
+  .proposal-card-title {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .proposal-card-actions {
+    justify-content: flex-start;
+  }
+  .proposal-edit-actions {
+    justify-content: stretch;
+  }
+  .proposal-edit-actions > button {
+    flex: 1;
+  }
+  .host-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .host-controls .primary-button {
+    width: 100%;
+  }
+  .finalized-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .availability-panel {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-shell, .room-shell {
+    padding: 0 16px;
+  }
+  .topbar {
+    height: 70px;
+  }
+  .top-note {
+    display: none;
+  }
+  .entry-card {
+    padding: 24px 20px;
+  }
+  .room-welcome {
+    padding: 24px 18px;
+    margin-top: 24px;
+  }
+  .optional-fields {
+    grid-template-columns: 1fr;
+  }
+  .home-footer {
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    height: auto;
+    padding: 16px 0;
+  }
+  .invite-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .invite-actions button:first-child {
+    grid-column: 1 / -1;
+  }
+  .room-details-items {
+    display: grid;
+  }
+  .toolkit-fields {
+    grid-template-columns: 1fr;
+  }
+  .availability-panel {
+    padding: 20px 16px;
+  }
+  .availability-slot-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .slot-choose-btn {
+    align-self: flex-start;
+  }
+  .toolkit-map {
+    height: 300px;
+    min-height: 260px;
+  }
+  .availability-vote-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .save-vote-btn {
+    width: 100%;
+  }
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .status-dot {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   SAKUGA CHECKBOX THEME OVERRIDES (--sk-*)
+   ========================================================================== */
+.sakuga-remember-row {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+}
+
+sakuga-checkbox {
+  --sk-ink: var(--text-heading, #14241C);
+  --sk-card: var(--bg-surface, #FFFFFF);
+  --sk-soft: var(--border-subtle, #E8E2D7);
+  --sk-acc: #ff5fa8;
+  --sk-tick: var(--color-primary, #1B382B);
+  --sk-bw: 2.5px;
+  --sk-sh: 4px 5px 0 var(--sk-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   SAKUGA BUTTON THEME OVERRIDES (--sk-*)
+   ========================================================================== */
+sakuga-button {
+  --sk-ink: var(--text-heading, #14241C);
+  --sk-card: var(--bg-surface, #FFFFFF);
+  --sk-soft: var(--border-subtle, #E8E2D7);
+  --sk-pri: var(--color-primary, #1B382B);
+  --sk-pri-ink: #FFFFFF;
+  --sk-acc: #ff5fa8;
+  --sk-btn-line: var(--text-heading, #14241C);
+  --sk-btn-sh: 5px 6px 0 var(--border-subtle, #E8E2D7);
+  --sk-alt-line: var(--text-muted, #69766D);
+  --sk-alt-sh: 4px 5px 0 var(--border-subtle, #E8E2D7);
+  --sk-r: 14px;
+  --sk-bw: 2.5px;
+  font-family: var(--font-body);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+sakuga-button::part(button) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+canvas.sakuga-fx {
+  max-width: 100%;
+}
+
+.sakuga-full-btn {
+  display: inline-block;
+  width: 100%;
+}
+
+.sakuga-full-btn::part(button) {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sakuga-mini-btn::part(button) {
+  padding: 8px 18px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.sakuga-compact-check::part(box) {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+/* ==========================================================================
+   MOBILE PWA INSTALL BANNER
+   ========================================================================== */
+.pwa-install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle, #E8E2D7);
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 14px 32px rgba(20, 36, 28, 0.14);
+}
+
+.pwa-install-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-install-logo {
+  flex: none;
+  border-radius: 10px;
+}
+
+.pwa-install-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pwa-install-copy strong {
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--text-heading, #14241C);
+}
+
+.pwa-install-copy span {
+  font-size: 11.5px;
+  color: var(--text-muted, #69766D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-install-btn {
+  flex: none;
+}
+
+.pwa-install-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #69766D);
+  cursor: pointer;
+}
+
+.pwa-install-close:hover {
+  background: var(--bg-subtle, #F3EFE8);
+  color: var(--text-heading, #14241C);
+}
+
+.pwa-ios-hint {
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle, #F3EFE8);
+  color: var(--text-body, #2B3A31);
+  font-size: 12px;
+  line-height: 1.45;
+}

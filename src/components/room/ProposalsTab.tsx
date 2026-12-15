@@ -1,6 +1,5 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
-  ArrowRightOutlined,
   ArrowLeftOutlined,
   CheckOutlined,
   CloseOutlined,
@@ -9,18 +8,18 @@ import {
   ClockCircleOutlined,
   EnvironmentOutlined,
   DollarOutlined,
+  MessageOutlined,
 } from '@ant-design/icons'
 import {
   updateRoomPhase,
-  createProposal,
   updateProposal,
   deleteProposal,
-  setProposalCompleted,
   type Room,
   type Proposal,
 } from '../../api'
 import { SakugaCheckbox } from '../SakugaCheckbox'
 import { SakugaButton } from '../SakugaButton'
+import { ProposalCreateModal } from './ProposalCreateModal'
 
 interface ProposalsTabProps {
   room: Room
@@ -53,14 +52,8 @@ export function ProposalsTab({
   addCalendar,
   downloadCalendar,
 }: ProposalsTabProps) {
-  const [proposalTitle, setProposalTitle] = useState('')
-  const [proposalDescription, setProposalDescription] = useState('')
-  const [proposalTime, setProposalTime] = useState('')
-  const [proposalLocation, setProposalLocation] = useState('')
-  const [proposalCost, setProposalCost] = useState('')
-  const [proposalLatitude, setProposalLatitude] = useState<number | null>(null)
-  const [proposalLongitude, setProposalLongitude] = useState<number | null>(null)
-  const [selectedProposalId, setSelectedProposalId] = useState('')
+  const [isProposalModalOpen, setIsProposalModalOpen] = useState(false)
+  const [commentsProposalId, setCommentsProposalId] = useState('')
   const [editingProposalId, setEditingProposalId] = useState('')
   const [editTitle, setEditTitle] = useState('')
   const [editDescription, setEditDescription] = useState('')
@@ -82,6 +75,9 @@ export function ProposalsTab({
   }
 
   const finalProposal = selectedProposal()
+  const commentsProposal = room.proposals.find((proposal) => proposal.id === commentsProposalId) ?? null
+  const canPropose = room.status === 'OPEN' && ['COLLECTING', 'VOTING'].includes(room.phase)
+  const canVote = canPropose
 
   return (
     <div className="w-full">
@@ -125,7 +121,7 @@ export function ProposalsTab({
             <strong>Điều khiển chủ phòng</strong>
             <span>
               {room.phase === 'COLLECTING'
-                ? 'Mở bình chọn khi mọi người đã gửi ý tưởng.'
+                ? 'Tích chọn ý tưởng để bắt đầu bình chọn.'
                 : room.phase === 'VOTING'
                 ? 'Có thể tiếp tục góp ý và bình chọn phương án.'
                 : 'Phương án đã được chốt.'}
@@ -133,12 +129,11 @@ export function ProposalsTab({
           </div>
           {room.phase === 'COLLECTING' ? (
             <button
+              type="button"
               className="primary-button"
-              onClick={() =>
-                void runRoomAction(() => updateRoomPhase(roomId, { phase: 'VOTING' }, token))
-              }
+              onClick={() => setIsProposalModalOpen(true)}
             >
-              Bắt đầu bình chọn <ArrowRightOutlined style={{ fontSize: 14 }} className="inline ml-1" />
+              Thêm đề xuất hoạt động <PlusOutlined style={{ fontSize: 14 }} className="inline ml-1" />
             </button>
           ) : room.phase === 'VOTING' ? (
             <div className="voting-controls">
@@ -158,40 +153,6 @@ export function ProposalsTab({
               >
                 <ArrowLeftOutlined style={{ fontSize: 14 }} className="inline mr-1" /> Quay lại góp ý
               </button>
-              <div className="finalize-control">
-                <select
-                  aria-label="Chọn phương án chốt"
-                  value={selectedProposalId || room.proposals[0]?.id || ''}
-                  onChange={(event) => setSelectedProposalId(event.target.value)}
-                >
-                  <option value="" disabled>
-                    Chọn phương án
-                  </option>
-                  {room.proposals.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.title} · {p.voteCount} phiếu
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className="primary-button"
-                  disabled={!room.proposals.length}
-                  onClick={() =>
-                    void runRoomAction(() =>
-                      updateRoomPhase(
-                        roomId,
-                        {
-                          phase: 'FINALIZED',
-                          selectedProposalId: selectedProposalId || room.proposals[0]?.id,
-                        },
-                        token
-                      )
-                    )
-                  }
-                >
-                  Chốt phương án <CheckOutlined style={{ fontSize: 14 }} className="inline ml-1" />
-                </button>
-              </div>
             </div>
           ) : (
             <span className="finalized-label">
@@ -201,109 +162,14 @@ export function ProposalsTab({
         </section>
       )}
 
-      {/* CREATE PROPOSAL FORM */}
-      {room.status === 'OPEN' && ['COLLECTING', 'VOTING'].includes(room.phase) && (
-        <form
-          className="proposal-form !w-full"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void runRoomAction(() =>
-              createProposal(
-                roomId,
-                {
-                  title: proposalTitle.trim(),
-                  description: proposalDescription.trim() || undefined,
-                  scheduledTime: proposalTime || null,
-                  location: proposalLocation || null,
-                  estimatedCostPerPerson: proposalCost ? Number(proposalCost) : null,
-                  latitude: proposalLatitude,
-                  longitude: proposalLongitude,
-                },
-                token
-              )
-            ).then((saved) => {
-              if (saved) {
-                setProposalTitle('')
-                setProposalDescription('')
-                setProposalTime('')
-                setProposalLocation('')
-                setProposalCost('')
-                setProposalLatitude(null)
-                setProposalLongitude(null)
-              }
-            })
-          }}
-        >
-          <h2>{room.phase === 'VOTING' ? 'Thêm đề xuất trong lúc bình chọn' : 'Đề xuất hoạt động'}</h2>
-          <p className="proposal-form-note">Đề xuất mới sẽ xuất hiện ngay để mọi người bình chọn.</p>
-          <label>
-            Tên hoạt động hoặc địa điểm
-            <input
-              required
-              maxLength={120}
-              value={proposalTitle}
-              onChange={(event) => setProposalTitle(event.target.value)}
-              placeholder="Ví dụ: Ăn lẩu rồi xem phim"
-            />
-          </label>
-          <div className="proposal-fields">
-            <label>
-              Thời gian dự kiến
-              <input
-                type="datetime-local"
-                value={proposalTime}
-                onChange={(event) => setProposalTime(event.target.value)}
-              />
-            </label>
-            <label>
-              Mô tả ngắn
-              <input
-                maxLength={500}
-                value={proposalDescription}
-                onChange={(event) => setProposalDescription(event.target.value)}
-                placeholder="Ghi chú thêm (không bắt buộc)"
-              />
-            </label>
-            <label>
-              Địa điểm
-              <input
-                maxLength={200}
-                value={proposalLocation}
-                onChange={(event) => {
-                  setProposalLocation(event.target.value)
-                  setProposalLatitude(null)
-                  setProposalLongitude(null)
-                }}
-                placeholder="Quán, địa chỉ hoặc khu vực"
-              />
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => {
-                  setProposalLocation(room.region ?? '')
-                  setProposalLatitude(room.eventLatitude)
-                  setProposalLongitude(room.eventLongitude)
-                }}
-              >
-                Dùng vị trí kế hoạch đã ghim
-              </button>
-            </label>
-            <label>
-              Chi phí dự kiến/người (₫)
-              <input
-                type="number"
-                min="0"
-                value={proposalCost}
-                onChange={(event) => setProposalCost(event.target.value)}
-                placeholder="Không bắt buộc"
-              />
-            </label>
-          </div>
-          <button className="primary-button">
-            Thêm đề xuất <PlusOutlined style={{ fontSize: 14 }} className="inline ml-1" />
-          </button>
-        </form>
-      )}
+      <ProposalCreateModal
+        room={room}
+        roomId={roomId}
+        token={token}
+        isOpen={isProposalModalOpen}
+        runRoomAction={runRoomAction}
+        onClose={() => setIsProposalModalOpen(false)}
+      />
 
       {/* PROPOSALS LIST */}
       <section className="proposal-section !w-full">
@@ -318,7 +184,18 @@ export function ProposalsTab({
                 : 'Ý tưởng của cả nhóm'}
             </h2>
           </div>
-          <span className="text-xs sm:text-sm text-stone-500 font-medium">{room.proposals.length} đề xuất</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {canPropose && !(room.phase === 'COLLECTING' && room.member.role === 'HOST') && (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setIsProposalModalOpen(true)}
+              >
+                Thêm đề xuất <PlusOutlined style={{ fontSize: 14 }} />
+              </button>
+            )}
+            <span className="text-xs sm:text-sm text-stone-500 font-medium">{room.proposals.length} đề xuất</span>
+          </div>
         </div>
         {!room.proposals.length ? (
           <div className="empty-proposals">
@@ -334,8 +211,11 @@ export function ProposalsTab({
           </div>
         ) : (
           <div
-            className="proposal-list !w-full !max-h-[460px] md:!max-h-[500px] !overflow-y-auto !pr-2 overscroll-contain"
-            style={{ scrollbarWidth: 'thin', scrollbarColor: '#d6d3d1 transparent' }}
+            className={`proposal-list !w-full min-w-0 ${
+              room.proposals.length > 1
+                ? '!max-h-[460px] md:!max-h-[500px] !overflow-x-hidden !overflow-y-auto !pr-2 overscroll-contain'
+                : ''
+            }`}
           >
             {displayProposals.map((proposal) => {
               const selected = room.selectedProposalId === proposal.id
@@ -347,9 +227,7 @@ export function ProposalsTab({
                 : 0
               return (
                 <article
-                  className={`proposal-card ${selected ? 'selected-proposal' : ''} ${
-                    proposal.completed ? 'completed-proposal' : ''
-                  }`}
+                  className={`proposal-card ${selected ? 'selected-proposal' : ''}`}
                   key={proposal.id}
                 >
                   {editingProposalId === proposal.id ? (
@@ -478,15 +356,6 @@ export function ProposalsTab({
                           )}
                         </div>
                         <div className="proposal-card-actions">
-                          {room.phase === 'VOTING' && (
-                            <button
-                              className={`vote-button ${proposal.votedByMe ? 'voted' : ''}`}
-                              onClick={() => void optimisticVote(proposal.id)}
-                            >
-                              {proposal.votedByMe ? 'Bỏ bình chọn' : 'Bình chọn'}{' '}
-                              <b>{proposal.voteCount}</b>
-                            </button>
-                          )}
                           {canManage && (
                             <>
                               <button
@@ -527,75 +396,77 @@ export function ProposalsTab({
                       <div className="vote-progress">
                         <div>
                           <span>{proposal.voteCount} phiếu</span>
-                          <span>{progress}% thành viên</span>
+                          <div className="vote-progress-voter-meta">
+                            {proposal.voters.length > 0 && (
+                              <div
+                                className="voter-avatars"
+                                role="img"
+                                aria-label={`Người đã bình chọn: ${proposal.voters
+                                  .map((voter) => voter.displayName)
+                                  .join(', ')}`}
+                              >
+                                {proposal.voters.slice(0, 3).map((voter, index) => (
+                                  <span
+                                    className="voter-avatar"
+                                    key={`${proposal.id}-${voter.displayName}-${index}`}
+                                    title={voter.displayName}
+                                  >
+                                    {voter.displayName.trim().charAt(0).toUpperCase() || '?'}
+                                  </span>
+                                ))}
+                                {proposal.voters.length > 3 && (
+                                  <span
+                                    className="voter-avatar voter-avatar-overflow"
+                                    title={proposal.voters
+                                      .slice(3)
+                                      .map((voter) => voter.displayName)
+                                      .join(', ')}
+                                  >
+                                    +{proposal.voters.length - 3}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                            <span>{proposal.voteCount}/{room.memberCount} thành viên</span>
+                          </div>
                         </div>
                         <i>
                           <b style={{ width: `${progress}%` }} />
                         </i>
                       </div>
 
-                      <div className="voter-list">
-                        {proposal.voters.length ? (
-                          proposal.voters.map((voter, index) => (
-                            <span key={`${proposal.id}-${index}`}>{voter.displayName}</span>
-                          ))
-                        ) : (
-                          <span>Chưa có lượt bình chọn</span>
-                        )}
-                      </div>
-
-                      <div className="proposal-completion">
-                        <SakugaCheckbox
-                          className="sakuga-compact-check"
-                          checked={proposal.completed}
-                          disabled={room.status === 'CANCELLED'}
-                          onChange={(checked) =>
-                            void runRoomAction(() =>
-                              setProposalCompleted(roomId, proposal.id, checked, token)
-                            )
-                          }
-                        >
-                          {proposal.completed ? 'Đã thực hiện' : 'Đánh dấu đã thực hiện'}
-                        </SakugaCheckbox>
-                      </div>
-
-                      <div className="discussion-thread">
-                        <strong>
-                          Thảo luận <span>· bình luận ẩn danh</span>
-                        </strong>
-                        {proposal.comments?.map((comment) => (
-                          <p className="discussion-comment" key={comment.id}>
-                            <b>{comment.writtenByMe ? 'Bạn' : 'Ẩn danh'}</b>
-                            {comment.content}
-                          </p>
-                        ))}
-                        <form
-                          onSubmit={(event) => {
-                            event.preventDefault()
-                            void sendProposalComment(proposal.id)
-                          }}
-                        >
-                          <input
-                            maxLength={500}
-                            value={commentDrafts[proposal.id] ?? ''}
-                            onChange={(event) =>
-                              setCommentDrafts((values) => ({
-                                ...values,
-                                [proposal.id]: event.target.value,
-                              }))
-                            }
-                            placeholder="Trao đổi về đề xuất này…"
-                          />
-                          <SakugaButton
-                            type="submit"
-                            className="sakuga-mini-btn"
+                      {canVote && (
+                        <div className="proposal-vote-checkbox">
+                          <SakugaCheckbox
+                            className="sakuga-compact-check"
+                            checked={proposal.votedByMe}
                             disabled={
-                              room.status === 'CANCELLED' || !(commentDrafts[proposal.id] ?? '').trim()
+                              room.status !== 'OPEN' ||
+                              (room.phase === 'COLLECTING' && room.member.role !== 'HOST')
                             }
+                            onChange={(checked) => {
+                              if (checked !== proposal.votedByMe) void optimisticVote(proposal.id)
+                            }}
                           >
-                            Gửi
-                          </SakugaButton>
-                        </form>
+                            {room.phase === 'COLLECTING' && room.member.role !== 'HOST'
+                              ? 'Chờ chủ phòng mở bình chọn'
+                              : proposal.votedByMe
+                              ? 'Đã bình chọn'
+                              : 'Bình chọn ý tưởng'}
+                          </SakugaCheckbox>
+                        </div>
+                      )}
+
+                      <div className="proposal-comments-trigger-wrap">
+                        <button
+                          type="button"
+                          className="proposal-comments-trigger"
+                          aria-label={`Mở ${proposal.comments?.length ?? 0} bình luận cho ${proposal.title}`}
+                          onClick={() => setCommentsProposalId(proposal.id)}
+                        >
+                          <MessageOutlined />
+                          <span>{proposal.comments?.length ?? 0} bình luận</span>
+                        </button>
                       </div>
                     </>
                   )}
@@ -605,6 +476,78 @@ export function ProposalsTab({
           </div>
         )}
       </section>
+
+      {commentsProposal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 p-4 backdrop-blur-xs"
+          onClick={() => setCommentsProposalId('')}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="proposal-comments-title"
+            className="proposal-comments-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="proposal-comments-header">
+              <div>
+                <h2 id="proposal-comments-title">Bình luận</h2>
+                <p>{commentsProposal.title}</p>
+                <span>Bình luận được hiển thị ẩn danh</span>
+              </div>
+              <button
+                type="button"
+                aria-label="Đóng bình luận"
+                onClick={() => setCommentsProposalId('')}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100"
+              >
+                <CloseOutlined style={{ fontSize: 14 }} />
+              </button>
+            </header>
+            <div className="proposal-comments-list">
+              {commentsProposal.comments?.length ? (
+                commentsProposal.comments.map((comment) => (
+                  <div className="proposal-comment-item" key={comment.id}>
+                    <b>{comment.writtenByMe ? 'Bạn' : 'Ẩn danh'}</b>
+                    <p>{comment.content}</p>
+                  </div>
+                ))
+              ) : (
+                <p className="proposal-comments-empty">Chưa có bình luận. Hãy bắt đầu cuộc trò chuyện nhé.</p>
+              )}
+            </div>
+            <form
+              className="proposal-comments-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void sendProposalComment(commentsProposal.id)
+              }}
+            >
+              <input
+                autoFocus
+                maxLength={500}
+                value={commentDrafts[commentsProposal.id] ?? ''}
+                onChange={(event) =>
+                  setCommentDrafts((values) => ({
+                    ...values,
+                    [commentsProposal.id]: event.target.value,
+                  }))
+                }
+                placeholder="Trao đổi về đề xuất này…"
+              />
+              <SakugaButton
+                type="submit"
+                className="sakuga-mini-btn"
+                disabled={
+                  room.status === 'CANCELLED' || !(commentDrafts[commentsProposal.id] ?? '').trim()
+                }
+              >
+                Gửi
+              </SakugaButton>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

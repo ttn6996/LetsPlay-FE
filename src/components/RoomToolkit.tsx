@@ -1,16 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import {
   api,
-  createRoomExpense,
-  createRoomSettlement,
-  deleteRoomExpense,
   getRoomCollaboration,
   getRoomExpenses,
   markRoomNotificationsRead,
   saveMeetupPoint,
   saveRoomPreferences,
   saveRoomRide,
-  updateRoomExpense,
   updateRoomPlan,
   type RoomExpenseBook,
 } from '../api'
@@ -19,18 +15,12 @@ import { PlanPanel } from './toolkit/PlanPanel'
 import { AttendancePanel } from './toolkit/AttendancePanel'
 import { NotificationsPanel } from './toolkit/NotificationsPanel'
 import { ExpensesPanel } from './toolkit/ExpensesPanel'
-import {
-  detectExpenseModes,
-  splitByWeights,
-  splitEqually,
-  type PayerMode,
-  type ShareMode,
-} from './toolkit/expense-split'
 import { RecommendPanel } from './toolkit/RecommendPanel'
 import { RidesPanel } from './toolkit/RidesPanel'
 import { WeatherPanel } from './toolkit/WeatherPanel'
 import { syncGoogleCalendar } from './toolkit/toolkit-calendar'
 import { distanceKm, type Point, type Place } from './toolkit/toolkit-types'
+import { useRoomExpenses } from './toolkit/useRoomExpenses'
 
 export type { Point, Place }
 
@@ -105,80 +95,16 @@ export function RoomToolkit({
   const [pickup, setPickup] = useState('')
   const [rideNote, setRideNote] = useState('')
 
-  const [expenseId, setExpenseId] = useState('')
-  const [expenseTitle, setExpenseTitle] = useState('')
-  const [expenseTotal, setExpenseTotal] = useState('')
-  const [expenseNote, setExpenseNote] = useState('')
-  const [payerMode, setPayerMode] = useState<PayerMode>('single')
-  const [singlePayerId, setSinglePayerId] = useState('')
-  const [payers, setPayers] = useState<Record<string, string>>({})
-  const [shareMode, setShareMode] = useState<ShareMode>('equal')
-  const [selectedShareIds, setSelectedShareIds] = useState<string[] | null>(null)
-  const [shareWeights, setShareWeights] = useState<Record<string, string> | null>(null)
-  const [shares, setShares] = useState<Record<string, string>>({})
-
-  const expenseMembers = useMemo(() => {
-    const members = new globalThis.Map(
-      room.members.map((m) => [m.id, { id: m.id, displayName: m.displayName }])
-    )
-    const old = book?.expenses.find((e) => e.id === expenseId)
-    ;[...(old?.payers ?? []), ...(old?.shares ?? [])].forEach((m) => {
-      if (!members.has(m.membershipId)) {
-        members.set(m.membershipId, {
-          id: m.membershipId,
-          displayName: m.displayName + ' (đã rời phòng)',
-        })
-      }
-    })
-    return [...members.values()]
-  }, [room.members, book, expenseId])
-
-  const resolvedSinglePayerId = useMemo(() => {
-    if (singlePayerId && expenseMembers.some((m) => m.id === singlePayerId)) {
-      return singlePayerId
-    }
-    return room.member.id
-  }, [singlePayerId, expenseMembers, room.member.id])
-
-  const resolvedSelectedShareIds = useMemo(() => {
-    const baseIds = selectedShareIds ?? room.members.map((m) => m.id)
-    const valid = new Set(expenseMembers.map((m) => m.id))
-    return baseIds.filter((id) => valid.has(id))
-  }, [selectedShareIds, room.members, expenseMembers])
-
-  const resolvedShareWeights = useMemo(
-    () => shareWeights ?? Object.fromEntries(expenseMembers.map((m) => [m.id, '1'])),
-    [shareWeights, expenseMembers]
-  )
-
-  const parsedExpenseTotal = Math.max(0, Math.trunc(Number(expenseTotal) || 0))
-
-  const effectivePayers = useMemo(() => {
-    if (payerMode === 'single') {
-      return parsedExpenseTotal > 0 ? { [resolvedSinglePayerId]: String(parsedExpenseTotal) } : {}
-    }
-    return payers
-  }, [payerMode, parsedExpenseTotal, resolvedSinglePayerId, payers])
-
-  const effectiveShares = useMemo(() => {
-    if (shareMode === 'equal') {
-      const orderedSelected = expenseMembers
-        .map((m) => m.id)
-        .filter((id) => resolvedSelectedShareIds.includes(id))
-      return splitEqually(parsedExpenseTotal, orderedSelected)
-    }
-    if (shareMode === 'weight') {
-      const numericWeights = Object.fromEntries(
-        Object.entries(resolvedShareWeights).map(([id, val]) => [id, Number(val) || 0])
-      )
-      return splitByWeights(
-        parsedExpenseTotal,
-        numericWeights,
-        expenseMembers.map((m) => m.id)
-      )
-    }
-    return shares
-  }, [shareMode, expenseMembers, resolvedSelectedShareIds, parsedExpenseTotal, resolvedShareWeights, shares])
+  const expensePanelProps = useRoomExpenses({
+    room,
+    roomId,
+    token,
+    book,
+    busy,
+    action,
+    refresh,
+    setError,
+  })
 
   async function refresh() {
     try {
@@ -377,127 +303,6 @@ export function RoomToolkit({
     }
   }
 
-  function resetExpenseForm() {
-    setExpenseId('')
-    setExpenseTitle('')
-    setExpenseTotal('')
-    setExpenseNote('')
-    setPayerMode('single')
-    setSinglePayerId('')
-    setPayers({})
-    setShareMode('equal')
-    setSelectedShareIds(null)
-    setShareWeights(null)
-    setShares({})
-  }
-
-  function handleChangePayerMode(nextMode: PayerMode) {
-    if (nextMode === payerMode) return
-    if (nextMode === 'multiple') {
-      setPayers(effectivePayers)
-    } else {
-      const topPayer = Object.entries(effectivePayers)
-        .filter(([, v]) => Number(v) > 0)
-        .sort((a, b) => Number(b[1]) - Number(a[1]))[0]?.[0]
-      if (topPayer) setSinglePayerId(topPayer)
-    }
-    setPayerMode(nextMode)
-  }
-
-  function handleChangeShareMode(nextMode: ShareMode) {
-    if (nextMode === shareMode) return
-    if (nextMode === 'exact') {
-      setShares(effectiveShares)
-    } else if (nextMode === 'equal') {
-      const activeIds = Object.entries(effectiveShares)
-        .filter(([, v]) => Number(v) > 0)
-        .map(([id]) => id)
-      setSelectedShareIds(
-        activeIds.length > 0 ? activeIds : expenseMembers.map((m) => m.id)
-      )
-    } else if (nextMode === 'weight') {
-      const activeSet = new Set(
-        Object.entries(effectiveShares)
-          .filter(([, v]) => Number(v) > 0)
-          .map(([id]) => id)
-      )
-      setShareWeights(
-        Object.fromEntries(
-          expenseMembers.map((m) => [m.id, activeSet.size === 0 || activeSet.has(m.id) ? '1' : '0'])
-        )
-      )
-    }
-    setShareMode(nextMode)
-  }
-
-  function beginEdit(e: RoomExpenseBook['expenses'][number]) {
-    setExpenseId(e.id)
-    setExpenseTitle(e.title)
-    setExpenseTotal(String(e.totalAmount))
-    setExpenseNote(e.note)
-    setPayers(Object.fromEntries(e.payers.map((x) => [x.membershipId, String(x.amount)])))
-    setShares(Object.fromEntries(e.shares.map((x) => [x.membershipId, String(x.amount)])))
-    const detected = detectExpenseModes(e.totalAmount, e.payers, e.shares, room.member.id)
-    setPayerMode(detected.payerMode)
-    setSinglePayerId(detected.singlePayerId)
-    setShareMode(detected.shareMode)
-    setSelectedShareIds(detected.selectedShareIds)
-    setShareWeights(null)
-  }
-
-  async function saveExpense(e: React.FormEvent) {
-    e.preventDefault()
-    const total = Math.trunc(Number(expenseTotal))
-    if (!Number.isFinite(total) || total <= 0) {
-      setError('Tổng tiền phải là số nguyên dương.')
-      return
-    }
-
-    const payerRows = Object.entries(effectivePayers)
-      .filter(([, v]) => Number(v) > 0)
-      .map(([membershipId, v]) => ({ membershipId, amount: Math.trunc(Number(v)) }))
-    const shareRows = Object.entries(effectiveShares)
-      .filter(([, v]) => Number(v) > 0)
-      .map(([membershipId, v]) => ({ membershipId, amount: Math.trunc(Number(v)) }))
-
-    if (
-      payerRows.length === 0 ||
-      shareRows.length === 0 ||
-      payerRows.reduce((s, x) => s + x.amount, 0) !== total ||
-      shareRows.reduce((s, x) => s + x.amount, 0) !== total
-    ) {
-      setError('Tổng tiền người trả và phần chia phải bằng tổng khoản chi.')
-      return
-    }
-
-    const payload = {
-      title: expenseTitle,
-      totalAmount: total,
-      note: expenseNote || undefined,
-      payers: payerRows,
-      shares: shareRows,
-    }
-
-    const ok = await action(() =>
-      expenseId
-        ? updateRoomExpense(roomId, expenseId, payload, token)
-        : createRoomExpense(roomId, payload, token)
-    )
-
-    if (ok) {
-      resetExpenseForm()
-      void refresh()
-    }
-  }
-
-  async function confirmTransfer(transfer: {
-    fromMembershipId: string
-    toMembershipId: string
-    amount: number
-  }) {
-    if (await action(() => createRoomSettlement(roomId, transfer, token))) void refresh()
-  }
-
   const suggestion = useMemo(() => {
     const budgets =
       data?.preferences.filter((p) => p.budgetMax > 0).map((p) => p.budgetMax) ?? []
@@ -617,58 +422,7 @@ export function RoomToolkit({
         />
       )}
 
-      {panel === 'expenses' && (
-        <ExpensesPanel
-          room={room}
-          book={book}
-          busy={busy}
-          expenseId={expenseId}
-          expenseTitle={expenseTitle}
-          setExpenseTitle={setExpenseTitle}
-          expenseTotal={expenseTotal}
-          setExpenseTotal={setExpenseTotal}
-          expenseNote={expenseNote}
-          setExpenseNote={setExpenseNote}
-          payerMode={payerMode}
-          onChangePayerMode={handleChangePayerMode}
-          singlePayerId={resolvedSinglePayerId}
-          setSinglePayerId={setSinglePayerId}
-          payers={payers}
-          setPayers={setPayers}
-          effectivePayers={effectivePayers}
-          shareMode={shareMode}
-          onChangeShareMode={handleChangeShareMode}
-          selectedShareIds={resolvedSelectedShareIds}
-          setSelectedShareIds={(updater) =>
-            setSelectedShareIds((prev) => {
-              const base = prev ?? room.members.map((m) => m.id)
-              return typeof updater === 'function' ? updater(base) : updater
-            })
-          }
-          shareWeights={resolvedShareWeights}
-          setShareWeights={(updater) =>
-            setShareWeights((prev) => {
-              const base =
-                prev ?? Object.fromEntries(expenseMembers.map((m) => [m.id, '1']))
-              return typeof updater === 'function' ? updater(base) : updater
-            })
-          }
-          shares={shares}
-          setShares={setShares}
-          effectiveShares={effectiveShares}
-          expenseMembers={expenseMembers}
-          onSaveExpense={saveExpense}
-          onBeginEdit={beginEdit}
-          onCancelEdit={resetExpenseForm}
-          onDeleteExpense={(id) =>
-            void action(async () => {
-              await deleteRoomExpense(roomId, id, token)
-              await refresh()
-            })
-          }
-          onConfirmTransfer={(transfer) => void confirmTransfer(transfer)}
-        />
-      )}
+      {panel === 'expenses' && <ExpensesPanel {...expensePanelProps} />}
 
       {panel === 'recommend' && (
         <RecommendPanel

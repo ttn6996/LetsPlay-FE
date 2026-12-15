@@ -102,7 +102,7 @@ export function updateAvailability(roomId:string,slotIds:string[],token:string){
 export function selectAvailabilitySlot(roomId:string,slotId:string,token:string){
   return api.post<Room>(`/rooms/${encodeURIComponent(roomId)}/availability/${encodeURIComponent(slotId)}/select`,{},{headers:{Authorization:`Bearer ${token}`}})
 }
-export function updateRoomPhase(roomId: string, payload: { phase: string; selectedProposalId?: string | null }, token: string) {
+export function updateRoomPhase(roomId: string, payload: { phase: 'COLLECTING' | 'VOTING' }, token: string) {
   return api.post<Room>(`/rooms/${encodeURIComponent(roomId)}/phase`, payload, { headers: { Authorization: `Bearer ${token}` } })
 }
 export function leaveRoom(roomId: string, token: string) {
@@ -113,9 +113,6 @@ export function updateProposal(roomId:string,proposalId:string,payload:{title:st
 }
 export function deleteProposal(roomId:string,proposalId:string,token:string){
   return api.delete<Room>(`/rooms/${encodeURIComponent(roomId)}/proposals/${encodeURIComponent(proposalId)}`,{headers:{Authorization:`Bearer ${token}`}})
-}
-export function setProposalCompleted(roomId:string,proposalId:string,completed:boolean,token:string){
-  return api.put<Room>(`/rooms/${encodeURIComponent(roomId)}/proposals/${encodeURIComponent(proposalId)}/completion`,{completed},{headers:{Authorization:`Bearer ${token}`}})
 }
 export function kickMember(roomId:string,membershipId:string,token:string){
   return api.delete<void>(`/rooms/${encodeURIComponent(roomId)}/members/${encodeURIComponent(membershipId)}`,{headers:{Authorization:`Bearer ${token}`}})
